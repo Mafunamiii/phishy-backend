@@ -95,10 +95,11 @@ const config = {
     static: {
       directory: path.join(__dirname, 'dist'),
     },
+    watchFiles: ['src/**/*.ts'],
+    hot: true, // enables HMR
+    open: true, // auto-open browser
     compress: true,
-    port: 9000, // Specify a port number
-    open: true, // Automatically open the browser
-    hot: true,
+    port: 3000, // any port you want
   },
 };
 module.exports = config;

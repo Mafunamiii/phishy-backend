@@ -7,26 +7,27 @@ export class LoadingScene extends Scene {
   }
   preload(): void {
     this.load.baseURL = 'assets/';
-    // key: 'king'
-    // path from baseURL to file: 'sprites/king.png'
+
     this.load.image('king', 'sprites/king.png');
-
     this.load.atlas('a-king', 'spritesheets/a-king.png', 'spritesheets/a-king_atlas.json');
-    const image = new Image();
-    image.src = 'assets/tilemaps/tiles/dungeon-16-16.png';
-    image.onload = () => console.log('✅ Image loaded:', image.src);
-    image.onerror = () => console.error('❌ Failed to load:', image.src);
 
-    this.load.image({
-      key: 'tiles',
-      url: 'tilemaps/tiles/dungeon-16-16.png',
+    // Load the tileset image
+    this.load.image('tiles', 'tilemaps/tiles/dungeon-16-16.png');
+
+    // Load the tilemap JSON
+    this.load.tilemapTiledJSON(
+      'assessmentlevel',
+      'tilemaps/tilesets/development-assessment-embedded.tmj',
+    );
+
+    // Add error handling
+    this.load.on('fileerror', (key: string) => {
+      console.error('Failed to load asset:', key);
     });
 
-    this.load.tilemapTiledJSON('dungeon', 'tilemaps/json/dungeon.tmj');
-
-    this.load.spritesheet('tiles_spr', 'tilemaps/tiles/dungeon-16-16.png', {
-      frameWidth: 16,
-      frameHeight: 16,
+    // Wait for loading to complete
+    this.load.on('complete', () => {
+      console.log('All assets loaded successfully');
     });
   }
   create(): void {

@@ -19,54 +19,37 @@ export class Level1 extends Scene {
   }
   create(): void {
     console.log('level 1 (create): level-1');
-    this.initMap();
-    this.player = new Player(this, 100, 100);
 
+    this.player = new Player(this, 100, 100);
+    this.initMap();
     this.physics.add.collider(this.player, this.wallsLayer);
-    this.setupChestCollisions();
+    //this.setupChestCollisions();
     this.initCamera();
-    this.initEnemies();
+    //this.initEnemies();
   }
   update(): void {
     this.player.update();
   }
   private initMap(): void {
-    // Check if tilemap exists before creating
-    if (!this.cache.tilemap.exists('dungeon')) {
-      throw new Error("Tilemap 'dungeon' was not preloaded correctly");
-    }
+    console.log('initMap running');
+    console.log('making map');
 
-    this.map = this.make.tilemap({ key: 'dungeon', tileWidth: 16, tileHeight: 16 });
-
-    // More detailed logging
+    this.map = this.make.tilemap({ key: 'assessmentlevel' });
+    console.log('textures in cache:', Object.keys(this.textures.list));
     console.log('Tilemap data:', this.map.tilesets);
 
-    // Safer tileset addition
-    const tilesetName = this.map.tilesets.find((t) => t.name === 'dungeon');
-    if (!tilesetName) {
-      throw new Error(
-        `No tileset found with name 'dungeon'. Available tilesets: ${this.map.tilesets.map((t) => t.name)}`,
-      );
-    }
+    // Use the correct tileset name from your TMJ file
+    this.tileset = this.map.addTilesetImage('d-16-16', 'tiles')!;
 
-    this.tileset = this.map.addTilesetImage('dungeon', 'tiles')!;
     if (!this.tileset) {
       throw new Error('Failed to add tileset. Check tileset and texture keys.');
     }
 
-    // Safer layer creation
-    const groundLayer = this.map.getLayer('Ground');
-    const wallsLayer = this.map.getLayer('Walls');
-
-    if (!groundLayer || !wallsLayer) {
-      throw new Error(`Layer not found. Available layers: ${this.map.layers.map((l) => l.name)}`);
-    }
-
     this.groundLayer = this.map.createLayer('Ground', this.tileset, 0, 0)!;
     this.wallsLayer = this.map.createLayer('Walls', this.tileset, 0, 0)!;
-    this.wallsLayer.setCollisionByProperty({ collides: true });
 
-    this.initChests();
+    // Set up collisions based on the tile properties
+    this.wallsLayer.setCollisionByProperty({ collides: true });
   }
   private initChests(): void {
     const chestPoints = gameObjectsToObjectPoints(
