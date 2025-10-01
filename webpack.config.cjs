@@ -59,7 +59,7 @@ const config = {
     extensions: ['.ts', '.js'],
   },
   optimization: {
-    minimize: true,
+    minimize: isProd,
     minimizer: [
       new TerserPlugin({
         extractComments: false,
@@ -71,8 +71,9 @@ const config = {
       }),
     ],
   },
+  devtool: isProd ? 'source-map' : 'eval-cheap-module-source-map', // ✅ faster source maps in dev
   plugins: [
-    new CleanWebpackPlugin(),
+    ...(isProd ? [new CleanWebpackPlugin()] : []), // ✅ clean only in prod
     new HtmlWebpackPlugin({
       template: 'index.html',
       inject: true,
@@ -87,6 +88,7 @@ const config = {
         {
           from: 'assets',
           to: 'assets',
+          noErrorOnMissing: true,
         },
       ],
     }),
@@ -100,6 +102,9 @@ const config = {
     open: true, // auto-open browser
     compress: true,
     port: 3000, // any port you want
+  },
+    externals: {
+    phaser: 'Phaser',
   },
 };
 module.exports = config;

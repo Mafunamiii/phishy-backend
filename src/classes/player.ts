@@ -10,6 +10,7 @@ export class Player extends Actor {
   private keyD: Phaser.Input.Keyboard.Key;
   private hpValue: Text;
   private keySpace!: Input.Keyboard.Key;
+  private frozen = false;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y, 'king');
@@ -47,7 +48,14 @@ export class Player extends Actor {
   }
   update(): void {
     if (!this.body) return;
+
+    if (this.frozen) {
+      this.getBody().setVelocity(0);
+      return; // skip input/movement
+    }
+
     this.getBody().setVelocity(0);
+
     if (this.keyW?.isDown) {
       this.body.velocity.y = -110;
       !this.anims.isPlaying && this.anims.play('run', true);
@@ -72,6 +80,7 @@ export class Player extends Actor {
     this.hpValue.setPosition(this.x, this.y - this.height * 0.4);
     this.hpValue.setOrigin(0.8, 0.5);
   }
+
   public getDamage(value?: number): void {
     super.getDamage(value);
     this.hpValue.setText(this.hp.toString());
@@ -79,6 +88,15 @@ export class Player extends Actor {
       this.scene.game.events.emit(EVENTS_NAME.gameEnd, GameStatus.LOSE);
     }
   }
+  public freeze(): void {
+    this.frozen = true;
+    this.getBody().setVelocity(0); // stop immediately
+  }
+
+  public unfreeze(): void {
+    this.frozen = false;
+  }
+
   private initAnimations(): void {
     this.scene.anims.create({
       key: 'run',

@@ -7,7 +7,7 @@ export class LoadingScene extends Scene {
   }
   preload(): void {
     this.load.baseURL = 'assets/';
-
+    this.load.json('assessmentData', 'initial_assessment.json');
     this.load.image('king', 'sprites/king.png');
     this.load.atlas('a-king', 'spritesheets/a-king.png', 'spritesheets/a-king_atlas.json');
 
@@ -15,11 +15,12 @@ export class LoadingScene extends Scene {
     this.load.image('tiles', 'tilemaps/tiles/dungeon-16-16.png');
 
     // Load the tilemap JSON
-    this.load.tilemapTiledJSON(
-      'assessmentlevel',
-      'tilemaps/tilesets/development-assessment-embedded.tmj',
-    );
+    this.load.tilemapTiledJSON('assessmentlevel', 'tilemaps/tilesets/assessment-level.tmj');
 
+    this.load.spritesheet('tiles_spr', 'tilemaps/tiles/dungeon-16-16.png', {
+      frameWidth: 16,
+      frameHeight: 16,
+    });
     // Add error handling
     this.load.on('fileerror', (key: string) => {
       console.error('Failed to load asset:', key);
